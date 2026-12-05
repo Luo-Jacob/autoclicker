@@ -1,32 +1,25 @@
-# 构建产物
+# Build artifacts
 build/
 dist/
-*.spec
+core/out/
+ui/bin/
+ui/obj/
 *.exe
-*.manifest
+*.dll
+*.pdb
+*.lib
+*.exp
+*.obj
+*.user
+*.suo
 
-# 运行时生成的配置与背景图
+# Runtime config & user assets
 AClib/
-AutoClicker/
 config.json
 pictures/
 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-.venv/
-venv/
-env/
-
-# C++ 线: 构建产物 / 用户生成文件 (Release 附件不入库)
-cpp/out/
-cpp/full_source.cpp
-cpp/compiler.ini
-# 由 studio.cpp 经 export_template.py 导出, 运行时只有一份真源
-cpp/runtime_template.cpp
-
-# 编辑器 / 系统
+# IDE / OS
+.vs/
 .vscode/
 .idea/
 Thumbs.db

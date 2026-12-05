@@ -1,0 +1,127 @@
+<Window x:Class="Views.FlowEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑节点循环流程" Width="620" Height="620"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Style="{StaticResource ModernDialogStyle}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="流程名称" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtName"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="启停热键 (可选，支持鼠标侧键)" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtHotkey" Margin="0,0,8,0"/>
+                    <Button x:Name="BtnRecord" Grid.Column="1" Content="录制..." Style="{StaticResource SecondaryBtn}" Click="OnRecordHotkey"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,6,0">
+                <TextBlock Text="循环轮数 (0=无限)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBox x:Name="TxtLoops" Text="1"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Margin="3,0">
+                <TextBlock Text="轮间等待 (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBox x:Name="TxtGlobalInt" Text="200"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Margin="3,0">
+                <TextBlock Text="总结束条件" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <ComboBox x:Name="CmbStopMode" Height="32">
+                    <ComboBoxItem Content="手动/轮数"/>
+                    <ComboBoxItem Content="总时长 (秒)"/>
+                    <ComboBoxItem Content="总点击 (次)"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="3" Margin="6,0,0,0">
+                <TextBlock Text="结束阈值" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <TextBox x:Name="TxtStopVal" Text="60"/>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="2" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="180"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="热键触发模式" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <ComboBox x:Name="CmbTriggerMode" Height="32">
+                    <ComboBoxItem Content="切换启停 (按一下开/关)"/>
+                    <ComboBoxItem Content="按住连点 (松开即停)"/>
+                </ComboBox>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="限定目标窗口 (留空=任意窗口；防切屏误点)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="TxtTargetWindow" Margin="0,0,8,0"/>
+                    <Button Grid.Column="1" Content="选择窗口..." Style="{StaticResource SecondaryBtn}" Click="OnPickWindow"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <DockPanel Grid.Row="3" Margin="0,0,0,8">
+            <TextBlock Text="顺序节点列表 (支持鼠标拖拽排序)" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="+ 添加节点" Style="{StaticResource PrimaryBtn}" Padding="10,5" Margin="0,0,6,0" Click="OnAddNode"/>
+                <Button Content="编辑" Style="{StaticResource SecondaryBtn}" Padding="10,5" Margin="0,0,6,0" Click="OnEditNode"/>
+                <Button Content="上移" Style="{StaticResource SecondaryBtn}" Padding="8,5" Margin="0,0,4,0" Click="OnMoveUp"/>
+                <Button Content="下移" Style="{StaticResource SecondaryBtn}" Padding="8,5" Margin="0,0,6,0" Click="OnMoveDown"/>
+                <Button Content="删除" Style="{StaticResource SecondaryBtn}" Padding="10,5" Click="OnRemoveNode"/>
+            </StackPanel>
+        </DockPanel>
+
+        <ListBox x:Name="LstNodes" Grid.Row="4" Background="Transparent" BorderThickness="0"
+                 AllowDrop="True"
+                 PreviewMouseLeftButtonDown="OnNodeListPreviewMouseDown"
+                 MouseMove="OnNodeListMouseMove"
+                 Drop="OnNodeListDrop"
+                 ItemContainerStyle="{DynamicResource CardRowItemStyle}" MouseDoubleClick="OnNodeDoubleClick">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <TextBlock Text="{Binding TypeLabel}" FontWeight="SemiBold" Width="150" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DetailLabel}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="取消" Style="{StaticResource SecondaryBtn}" Width="84" Margin="0,0,8,0" Click="OnCancel"/>
+            <Button Content="保存流程" Style="{StaticResource PrimaryBtn}" Width="96" Click="OnSave"/>
+        </StackPanel>
+    </Grid>
+</Window>

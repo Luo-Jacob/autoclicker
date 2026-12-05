@@ -1,0 +1,161 @@
+<Window x:Class="Views.NodeEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑节点动作" Width="500" Height="650"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Style="{StaticResource ModernDialogStyle}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+            <StackPanel>
+                <TextBlock Text="节点动作类型" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                <ComboBox x:Name="CmbType" Height="34" Margin="0,0,0,12" SelectionChanged="OnTypeChanged">
+                    <ComboBoxItem Content="鼠标左键" Tag="0"/>
+                    <ComboBoxItem Content="鼠标右键" Tag="1"/>
+                    <ComboBoxItem Content="鼠标中键" Tag="2"/>
+                    <ComboBoxItem Content="鼠标左键双击" Tag="9"/>
+                    <ComboBoxItem Content="鼠标侧键 1 (X1)" Tag="5"/>
+                    <ComboBoxItem Content="鼠标侧键 2 (X2)" Tag="6"/>
+                    <ComboBoxItem Content="滚轮向上" Tag="7"/>
+                    <ComboBoxItem Content="滚轮向下" Tag="8"/>
+                    <ComboBoxItem Content="移动鼠标到坐标" Tag="10"/>
+                    <ComboBoxItem Content="拖拽鼠标 (起点→终点)" Tag="11"/>
+                    <ComboBoxItem Content="键盘按键 / 组合键" Tag="3"/>
+                    <ComboBoxItem Content="类 C 伪代码脚本" Tag="4"/>
+                </ComboBox>
+
+                <StackPanel x:Name="PanelKey" Visibility="Collapsed" Margin="0,0,0,12">
+                    <TextBlock Text="按键 / 组合键 (支持如 Ctrl+C、Space、Numpad+、MouseX1)" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtKeyCombo" Margin="0,0,8,0"/>
+                        <Button x:Name="BtnRecKey" Grid.Column="1" Content="录制" Style="{StaticResource SecondaryBtn}" Click="OnRecordKey"/>
+                    </Grid>
+                </StackPanel>
+
+                <StackPanel x:Name="PanelScript" Visibility="Collapsed" Margin="0,0,0,12">
+                    <TextBlock Text="伪代码内容" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <TextBox x:Name="TxtScript" AcceptsReturn="True" VerticalContentAlignment="Top" Height="110" FontFamily="Consolas" VerticalScrollBarVisibility="Auto"/>
+                </StackPanel>
+
+                <Grid x:Name="PanelTiming" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="执行次数 n" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtClicks" Text="1"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="3,0">
+                        <TextBlock Text="频率 n (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtFreqN" Text="100"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                        <TextBlock Text="浮动 ±m (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtFreqM" Text="0"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel x:Name="PanelCoord" Margin="0,0,0,12">
+                    <TextBlock Text="点击坐标" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="CmbCoordMode" Height="34" Margin="0,0,0,8" SelectionChanged="OnCoordModeChanged">
+                        <ComboBoxItem Content="跟随当前鼠标"/>
+                        <ComboBoxItem Content="固定坐标 (X, Y)"/>
+                        <ComboBoxItem Content="引用编号坐标库"/>
+                    </ComboBox>
+                    <Grid x:Name="PanelFixedCoord" Visibility="Collapsed" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="TxtX" Margin="0,0,6,0"/>
+                        <TextBox x:Name="TxtY" Grid.Column="1" Margin="0,0,6,0"/>
+                        <Button Grid.Column="2" Content="拾取..." Style="{StaticResource SecondaryBtn}" Click="OnPickCoord"/>
+                    </Grid>
+                    <Grid x:Name="PanelDragEnd" Visibility="Collapsed" Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="终点:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtX2" Grid.Column="1" Margin="0,0,6,0"/>
+                        <TextBox x:Name="TxtY2" Grid.Column="2" Margin="0,0,6,0"/>
+                        <Button Grid.Column="3" Content="拾取终点..." Style="{StaticResource SecondaryBtn}" Click="OnPickCoord2"/>
+                    </Grid>
+                    <ComboBox x:Name="CmbCoordRef" Height="34" Visibility="Collapsed" Margin="0,0,0,6"/>
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="120"/>
+                        </Grid.ColumnDefinitions>
+                        <CheckBox x:Name="ChkRestoreCursor" Content="固定坐标后恢复原光标位置"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="随机偏移 ±px:" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,4,0"/>
+                            <TextBox x:Name="TxtJitter" Text="0" Width="46"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,6,0">
+                        <TextBlock Text="单点/拖拽时长 (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtHoldMs" Text="10"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="3,0">
+                        <TextBlock Text="单节点上限 (ms,0不限)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtMaxMs" Text="0"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                        <TextBlock Text="节点后等待 (ms)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                        <TextBox x:Name="TxtPostMs" Text="50"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrushTheme}" BorderThickness="1" CornerRadius="10" Padding="10">
+                    <StackPanel>
+                        <CheckBox x:Name="ChkWaitColor" Content="启用屏幕像素颜色触发（等待目标点变成指定颜色再执行）" FontWeight="SemiBold" Checked="OnColorCheckChanged" Unchecked="OnColorCheckChanged"/>
+                        <Grid x:Name="PanelColorOpts" Visibility="Collapsed" Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1.2*"/>
+                                <ColumnDefinition Width="0.8*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtColorX" Margin="0,0,4,0" ToolTip="检测 X"/>
+                            <TextBox x:Name="TxtColorY" Grid.Column="1" Margin="0,0,4,0" ToolTip="检测 Y"/>
+                            <TextBox x:Name="TxtColorHex" Grid.Column="2" Margin="0,0,4,0" ToolTip="#RRGGBB"/>
+                            <TextBox x:Name="TxtColorTol" Grid.Column="3" Margin="0,0,6,0" ToolTip="容差 0-255"/>
+                            <Button Grid.Column="4" Content="取色..." Style="{StaticResource SecondaryBtn}" Padding="8,4" Click="OnPickColor"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Grid.Row="1" Margin="0,12,0,0">
+            <Button Content="试按一次" Style="{StaticResource SecondaryBtn}" DockPanel.Dock="Left" Click="OnTestAction"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="取消" Style="{StaticResource SecondaryBtn}" Width="84" Margin="0,0,8,0" Click="OnCancel"/>
+                <Button Content="保存节点" Style="{StaticResource PrimaryBtn}" Width="96" Click="OnSave"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

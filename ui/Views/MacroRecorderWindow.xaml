@@ -1,0 +1,58 @@
+<Window x:Class="Views.MacroRecorderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="键鼠操作录制器" Width="560" Height="480"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Style="{StaticResource ModernDialogStyle}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button x:Name="BtnToggleRec" Content="● 开始录制" Style="{StaticResource PrimaryBtn}" Margin="0,0,8,0" Click="OnToggleRecord"/>
+                <Button Content="清空" Style="{StaticResource SecondaryBtn}" Click="OnClear"/>
+            </StackPanel>
+            <TextBlock x:Name="TxtRecStatus" Text="点击「开始录制」后，正常操作鼠标和键盘即可"
+                       Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+        </DockPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="120"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="生成流程名称" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtFlowName" Text="录制流程"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="循环轮数 (0=无限)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtLoops" Text="1"/>
+            </StackPanel>
+        </Grid>
+
+        <ListBox x:Name="LstSteps" Grid.Row="2" Background="Transparent" BorderThickness="0"
+                 ItemContainerStyle="{DynamicResource CardRowItemStyle}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <TextBlock Text="{Binding TypeLabel}" FontWeight="SemiBold" Width="150" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding CoordText}" Foreground="{DynamicResource TextSecondaryBrush}" Width="170" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding DelayText}" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="取消" Style="{StaticResource SecondaryBtn}" Width="84" Margin="0,0,8,0" Click="OnCancel"/>
+            <Button Content="生成节点流程" Style="{StaticResource PrimaryBtn}" Width="120" Click="OnCreateFlow"/>
+        </StackPanel>
+    </Grid>
+</Window>
